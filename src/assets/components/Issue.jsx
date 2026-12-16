@@ -32,20 +32,26 @@ const Issue = () => {
 
 
 
-useEffect(()=>{
-  issues.forEach((issue) => {
-  let elapsed = Date.now() - issue.createdAt;
-
-  const progressRemain = 10000 - elapsed;
-  const completeRemain = 18000 - elapsed;
+  useEffect(()=>{
+    issues.forEach((issue) => {
+      
+      
+      
+      
+      
+      let elapsed = Date.now() - issue.createdAt;
+      
+      const progressRemain = 10000 - elapsed;
+      const completeRemain = 18000 - elapsed;
+      console.log("Elapsed:", elapsed);
+    console.log("Current status:", issue.status);
 
   if (elapsed >= 10000 && elapsed < 18000) {
-
 
     setissues((prev) =>
       prev.map((e) =>
         e.id === issue.id
-          ? { ...e, status: "In Progress" }
+          ? { ...e, status: 'In Progress'}
           : e
       )
     );
@@ -55,7 +61,7 @@ useEffect(()=>{
       setissues((prev) =>
         prev.map((e) =>
           e.id === issue.id
-            ? { ...e, status: "Completed" }
+            ? { ...e, status: 'Completed'}
             : e
         )
       );
@@ -67,7 +73,7 @@ useEffect(()=>{
     setissues((prev) =>
       prev.map((e) =>
         e.id === issue.id
-          ? { ...e, status: "Completed" }
+          ? { ...e, status: 'Completed' }
           : e
       )
     );
@@ -79,7 +85,7 @@ useEffect(()=>{
       setissues((prev) =>
         prev.map((e) =>
           e.id === issue.id
-            ? { ...e, status: "In Progress" }
+            ? { ...e, status: 'In Progress' }
             : e
         )
       );
@@ -90,13 +96,17 @@ useEffect(()=>{
       setissues((prev) =>
         prev.map((e) =>
           e.id === issue.id
-            ? { ...e, status: "Completed" }
+            ? { ...e, status: 'Completed' }
             : e
         )
       );
     }, completeRemain);
   }
 });
+
+
+
+    
 
 },[])
 
@@ -157,7 +167,7 @@ useEffect(()=>{
       setissues((prev) => {
         return prev.map((e) => {
           if (e.id == newid) {
-            return { ...e, status: "In Progress " }
+            return { ...e, status:  "In Progress"}
           } else
             return e
         })
@@ -167,7 +177,7 @@ useEffect(()=>{
       setissues((prev) => {
         return prev.map((e) => {
           if (e.id == newid) {
-            return { ...e, status: "Completed " }
+            return { ...e, status: "Completed" }
           } else
             return e
         })
@@ -209,8 +219,8 @@ useEffect(()=>{
   }
 
   const opencount=issues.filter((e)=>e.status==='Open').length
-  const progresscount=issues.filter((e)=>e.status==='In Progress ').length
-  const completedcount=issues.filter((e)=>e.status==='Completed ').length
+  const progresscount=issues.filter((e)=>e.status==='In Progress').length
+  const completedcount=issues.filter((e)=>e.status==='Completed').length
 
   return (
     <div className="min-h-screen bg-[#0b0d12] text-white p-5 md:p-10">
@@ -268,6 +278,7 @@ useEffect(()=>{
                 type="text"
                 placeholder="e.g. Login page not working..."
                 value={issuetitle}
+                key={'Enter'}
                 onChange={(e) => setissuetitle(e.target.value)}
                 className="w-full bg-[#0b0d12] border border-gray-800 rounded-lg px-4 py-3 outline-none focus:border-violet-500 transition"
               />
