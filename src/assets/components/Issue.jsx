@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Pencil, Trash, Search, Circle, Clock, NotepadText, CircleCheck, User } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Pencil, Trash, Search, Circle, Clock, NotepadText, CircleCheck, User,CirclePlus  } from "lucide-react";
 import { useRef } from "react";
 
 const Issue = () => {
@@ -14,27 +14,100 @@ const Issue = () => {
   const [editidx, seteditid] = useState(null);
   const [inpupsearch, setinputsearch] = useState('')
 
-  const [issues, setissues] = useState([
-    {
-      id: 1,
-      title: "Login page not working",
-      description: "Login button is not responding",
-      priority: "High",
-      status: "Open",
-    },
-  ]);
+  const [issues, setissues] = useState(()=>{
+    let savedata=localStorage.getItem('issuedata')
+    if(savedata){
+      try {
+         return JSON.parse(savedata)
+      } catch (error) {
+        console.warn('An Error Accored',error)
+        return []
+      }
+    }
+    return []
+  });
+  useEffect(()=>{
+    localStorage.setItem('issuedata',JSON.stringify(issues))
+  },[issues])
 
-  console.log(issuetitle);
-  console.log(issuedesc);
-  console.log(priyo);
 
 
-  console.log(inpupsearch);
+useEffect(()=>{
+  issues.forEach((issue) => {
+  let elapsed = Date.now() - issue.createdAt;
+
+  const progressRemain = 10000 - elapsed;
+  const completeRemain = 18000 - elapsed;
+
+  if (elapsed >= 10000 && elapsed < 18000) {
+
+
+    setissues((prev) =>
+      prev.map((e) =>
+        e.id === issue.id
+          ? { ...e, status: "In Progress" }
+          : e
+      )
+    );
+
+
+    setTimeout(() => {
+      setissues((prev) =>
+        prev.map((e) =>
+          e.id === issue.id
+            ? { ...e, status: "Completed" }
+            : e
+        )
+      );
+    }, completeRemain);
+
+  } else if (elapsed >= 10000) {
+
+    
+    setissues((prev) =>
+      prev.map((e) =>
+        e.id === issue.id
+          ? { ...e, status: "Completed" }
+          : e
+      )
+    );
+
+  } else {
+
+  
+    setTimeout(() => {
+      setissues((prev) =>
+        prev.map((e) =>
+          e.id === issue.id
+            ? { ...e, status: "In Progress" }
+            : e
+        )
+      );
+    }, progressRemain);
+
+    
+    setTimeout(() => {
+      setissues((prev) =>
+        prev.map((e) =>
+          e.id === issue.id
+            ? { ...e, status: "Completed" }
+            : e
+        )
+      );
+    }, completeRemain);
+  }
+});
+
+},[])
+
 
   const addissue = () => {
     let newid = Date.now()
+    let createdAt = Date.now();
     // setissues([...issues,{id:Date.now(),title:issuetitle,description:issuedesc,priority:priyo}])
     let tittle = issuetitle.trim();
+
+    
 
     if (tittle === "" || priyo === '') {
       alert("title or Priority cannot be empty");
@@ -50,6 +123,7 @@ const Issue = () => {
           description: issuedesc,
           priority: priyo,
           status: "Open",
+          createdAt:createdAt
         },
       ]);
       setissuetitle("");
@@ -72,22 +146,12 @@ const Issue = () => {
       });
       setissues(update)
       seteditid(null)
+        setissuetitle("");
+      setissuedesc("");
+      setpriyo("");
     }
-    //   setissuetitle("");
-    // setissuedesc("");
-    // setpriyo("");
 
 
-    // setissues([
-    //     ...issues,
-    //     {
-    //       id: newid,
-    //       title: tittle,
-    //       description: issuedesc,
-    //       priority: priyo,
-    //         status: "Open"
-    //     },
-    //   ]);
 
     const timerid = setTimeout(() => {
       setissues((prev) => {
@@ -109,8 +173,10 @@ const Issue = () => {
         })
       })
     }, 10000);
-    timers.current[newid] = timerid;
-    timers.current[newid] = neww;
+  timers.current[newid] = {
+  progress: timerid,
+  completed: neww
+};
   };
 
   const deleter = (index) => {
@@ -240,9 +306,9 @@ const Issue = () => {
             <button
               onClick={addissue}
               type="button"
-              className="bg-violet-600 hover:bg-violet-700 px-6 py-3 rounded-lg font-medium transition"
+              className="bg-violet-600 hover:bg-violet-700 px-6 py-3 rounded-lg font-medium transition cursor-pointer flex gap-1.5"
             >
-              + Add Issue
+              <CirclePlus /> Add Issue
             </button>
           </div>
         </section>
@@ -287,7 +353,7 @@ const Issue = () => {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div>
                         <div className="flex items-center gap-3 mb-2">
-                          <span className="text-gray-500 text-xs">#{issue.id}</span>
+                          <span className="text-gray-500 text-xs">{idx+1}</span>
                           <h3 className="font-semibold">{issue.title}</h3>
                         </div>
 
@@ -309,16 +375,21 @@ const Issue = () => {
                               <span
   className={`flex items-center gap-2 text-xs px-3 py-1.5 rounded-full ${
     issue.status?.trim() === "Completed"
-      ? "bg-green-500/10 text-green-400"
-      : issue.status?.trim() === "In Progress"
-      ? "bg-yellow-500/10 text-yellow-400"
-      : "bg-blue-500/10 text-blue-400"
+    ? "bg-green-500/10 text-green-400"
+    : issue.status?.trim() === "In Progress"
+    ? "bg-yellow-500/10 text-yellow-400"
+    : issue.status?.trim() === "Open"
+    ? "bg-blue-500/10 text-blue-400"
+    : "bg-gray-500/10 text-gray-400"
+    
   }`}
 >
+  {issue.status}
   {issue.status?.trim() === "In Progress" && <Clock size={18} />}
   {issue.status?.trim() === "Completed" && <CircleCheck size={18} />}
-  {issue.status || "Open"}
+  {issue.status ?.trim()=== "Open" && <Circle size={18} /> }
 </span>
+  
                             
 
                         <button
