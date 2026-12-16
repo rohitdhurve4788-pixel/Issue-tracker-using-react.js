@@ -43,8 +43,7 @@ const Issue = () => {
       
       const progressRemain = 10000 - elapsed;
       const completeRemain = 18000 - elapsed;
-      console.log("Elapsed:", elapsed);
-    console.log("Current status:", issue.status);
+
 
   if (elapsed >= 10000 && elapsed < 18000) {
 
